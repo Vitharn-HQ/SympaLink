@@ -82,3 +82,7 @@ body {
 }
  
 body{display:block!important;width:100%} .lab-audit-notice{display:flex;flex-direction:column;gap:4px;padding:12px 18px;background:#fff6d8;color:#422c0e;font:14px/1.5 system-ui,sans-serif;border-bottom:2px solid #d8a62c;position:relative;z-index:9999}.lab-audit-notice strong{font-weight:700}.lab-audit-notice span{max-width:105ch}button:disabled{opacity:.55;cursor:not-allowed} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Responsive audit: wrap controls rather than conceal horizontal overflow. */
+@media(max-width:700px){#root nav{position:relative;flex-wrap:wrap;gap:10px;padding:0 0 12px;justify-content:flex-start} #root nav > div:last-child{flex-wrap:wrap;gap:8px} #root main h1{overflow-wrap:anywhere} #root textarea{min-width:0} #root footer{position:relative} #root main .glass-card > div:nth-of-type(2){flex-wrap:wrap;gap:10px}}
+#root > div > div.absolute{transform:none;max-width:100%;pointer-events:none} #root nav{position:relative;top:auto} #root footer{position:relative;bottom:auto}
