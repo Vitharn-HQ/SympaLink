@@ -7,31 +7,16 @@ function App() {
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const analyzeMood = async () => {
-    if (!text) return;
-    setLoading(true);
-    
-    // Simulate API delay for dramatic effect
-    await new Promise(r => setTimeout(r, 1500));
-
-    try {
-      const response = await fetch('http://localhost:8000/analyze-mood', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text })
-      });
-      const data = await response.json();
-      setAnalysis(data);
-    } catch (error) {
-      // Fallback for demo purposes if backend isn't running
-      setAnalysis({
-        mood: "Stressed",
-        confidence: 0.85,
-        recommendation: "Take a deep breath. It seems the connection is down, but you're doing great."
-      });
-    } finally {
-      setLoading(false);
-    }
+  const analyzeMood = () => {
+    const value = text.trim().toLowerCase();
+    if (!value) return;
+    const rules = [
+      ['Anxious', /\b(anxious|worry|fear|scared)\b/, 'Take a quiet pause and consider speaking with someone you trust.'],
+      ['Stressed', /\b(stress|stressed|pressure|overwhelmed)\b/, 'Consider taking a short break.'],
+      ['Happy', /\b(happy|joy|great|awesome)\b/, 'Consider writing down what went well.']
+    ];
+    const match = rules.find(([,pattern]) => pattern.test(value));
+    setAnalysis(match ? {mood:match[0], recommendation:match[2]} : {mood:'No clear keyword match',recommendation:'Consider a brief reflection or talk with someone you trust.'});
   };
 
   return (
@@ -59,12 +44,11 @@ function App() {
             animate={{ opacity: 1, y: 0 }}
             className="text-5xl md:text-7xl font-extrabold mb-4 leading-tight"
           >
-            Your AI-Powered <br />
+            Your Local <br />
             <span className="gradient-text">Emotional Companion</span>
           </motion.h1>
           <p className="text-slate-400 text-lg max-w-2xl">
-            SympaLink uses empathetic AI to understand your mood and provide instant,
-            actionable guidance to keep your mental health in peak condition.
+            SympaLink matches a few words locally. It does not diagnose, predict, or assess mental health.
           </p>
         </div>
 
@@ -83,8 +67,8 @@ function App() {
 
           <div className="flex justify-between items-center">
             <div className="flex gap-4 text-slate-500">
-              <span className="flex items-center gap-1 text-xs"><ShieldCheck size={14} /> Encrypted</span>
-              <span className="flex items-center gap-1 text-xs"><Activity size={14} /> Real-time</span>
+              <span className="flex items-center gap-1 text-xs"><ShieldCheck size={14} /> Processed locally</span>
+              <span className="flex items-center gap-1 text-xs"><Activity size={14} /> Keyword matching</span>
             </div>
             <button 
               onClick={analyzeMood}
@@ -106,14 +90,7 @@ function App() {
                 <div className="flex-1">
                   <h3 className="text-sm text-slate-400 uppercase tracking-wider mb-2">Current State</h3>
                   <div className="text-4xl font-bold gradient-text">{analysis.mood}</div>
-                  <div className="mt-2 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                    <motion.div 
-                      initial={{ width: 0 }}
-                      animate={{ width: `${analysis.confidence * 100}%` }}
-                      className="h-full bg-blue-500"
-                    ></motion.div>
-                  </div>
-                  <span className="text-[10px] text-slate-600">Confidence Score: {(analysis.confidence * 100).toFixed(0)}%</span>
+                  <p className="text-sm text-slate-400 mt-2">Simple keyword match — not a confidence score.</p>
                 </div>
                 <div className="flex-[2] glass-card bg-white/5 p-6 border-blue-500/20">
                   <h3 className="text-sm text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
